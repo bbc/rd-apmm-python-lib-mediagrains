@@ -31,6 +31,7 @@ endif  # ifneq ($(findstring public.ecr.aws,$(DOCKER_REPO)),)
 
 ifeq (${IS_ECR_REGISTRY},true)
 	ECR_REPO_NAME:=cloudfit/${MODNAME}
+	EXTRA_DOCKER_BUILD_ARGS+=--provenance=false
 
 ifeq (${GITHUB_ACTIONS},true)
 	# On GitHub actions, the AWS credentials doesn't exist
