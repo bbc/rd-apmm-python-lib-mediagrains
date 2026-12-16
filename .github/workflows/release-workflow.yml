@@ -40,3 +40,32 @@ jobs:
       enableUploadDocker: true
       checkoutRef: ${{ needs.SharedReleaseWorkflow.outputs.releaseRef }}
     secrets: inherit
+
+  PyPiUpload:
+    name: PyPi Upload
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-22.04
+    environment:
+      name: 'publish-packages'
+    needs: SharedCIWorkflow
+    env:
+      PYTHON_VERSION: ${{ inputs.pythonVersion || '3.10' }}
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # check out entire repo for version calculation
+          ref: ${{ needs.SharedReleaseWorkflow.outputs.releaseRef }}
+
+      - name: Create pip conf
+        run: touch ${{ github.workspace }}/.pip.conf
+
+      - name: Build wheels
+        run: make wheel
+
+      - name: Upload wheels to PyPi
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
+        with:
+          skip-existing: true
